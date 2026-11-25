@@ -1,0 +1,15 @@
+# Envia todas las rutas /api/... a index.php
+RewriteEngine On
+
+# Pasa la cabecera Authorization (token de la app) a PHP
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+RewriteRule ^rutas/ - [F]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+
+# Los archivos de configuracion no se pueden descargar
+<FilesMatch "^(config|db|funciones)\.php$">
+    Require all denied
+</FilesMatch>
