@@ -33,14 +33,25 @@ Funcionamiento general:
 | `api/.htaccess` | Reglas de Apache para las rutas de la API |
 | `db/schema.sql` | Base de datos y tablas |
 | `db/datos_ejemplo.php` | Departamentos y usuarios de ejemplo |
-| `instalar_ec2.sh` | Instala todo en la instancia, incluido phpMyAdmin |
+| `instalar_ec2.sh` | Instala todo en Ubuntu, incluido phpMyAdmin |
+| `instalar_amazon_linux.sh` | Instala todo en Amazon Linux 2023, incluido phpMyAdmin |
 
 ### Instancia
 
 - IP elástica: `52.54.38.176`
 - Llave: `Descargas\Iot_key.pem`
-- Sistema: **Ubuntu Server 24.04** (usuario `ubuntu`)
+- Sistema: **Amazon Linux 2023** (usuario `ec2-user`) o Ubuntu 24.04 (usuario `ubuntu`)
 - Security group: deben estar abiertos **SSH (22)** y **HTTP (80)** con origen `0.0.0.0/0`
+
+### Instalación rápida en Amazon Linux (usuario ec2-user)
+
+En la consola de AWS: **EC2 → Instances → Connect → EC2 Instance Connect → Connect**, y pegar:
+
+```bash
+sudo dnf install -y git && git clone https://github.com/benxit/Iot_web.git && cd Iot_web/servidor-aws && chmod +x *.sh && ./instalar_amazon_linux.sh
+```
+
+Instala Apache, PHP, MariaDB (compatible con MySQL), phpMyAdmin y la API.
 
 ### Subir e instalar
 

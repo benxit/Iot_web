@@ -3,6 +3,11 @@
 # Uso, dentro de la carpeta servidor-aws:  chmod +x instalar_ec2.sh && ./instalar_ec2.sh
 set -e
 
+# En Amazon Linux se usa el otro instalador
+if command -v dnf >/dev/null 2>&1 && ! command -v apt-get >/dev/null 2>&1; then
+  exec ./instalar_amazon_linux.sh
+fi
+
 DB_PASS="CambiaEstaClave123"     # clave del usuario MySQL "acceso" (lo usa la API)
 ADMIN_PASS="AdminIot2026"        # clave del usuario MySQL "admin" (para entrar a phpMyAdmin)
 
