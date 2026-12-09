@@ -29,11 +29,12 @@ const char* API_URL    = "http://52.54.38.176";       // IP publica de la EC2, s
 const char* DEVICE_KEY = "nodemcu-clave-secreta-2026"; // igual a DEVICE_KEY de api/config.php
 
 // ---------- Pines ----------
-#define RFID_SS     D8
-#define RFID_RST    D3
-#define PIN_ANILLO  D2
-#define PIN_SERVO   D1
-#define PIN_BUZZER  D0
+// Numeros GPIO: funcionan con "NodeMCU 1.0" y con "Generic ESP8266 Module"
+#define RFID_SS     15   // D8
+#define RFID_RST    0    // D3
+#define PIN_ANILLO  4    // D2
+#define PIN_SERVO   5    // D1
+#define PIN_BUZZER  16   // D0
 
 #define USAR_BUZZER   true
 #define NUM_LEDS      12
