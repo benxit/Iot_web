@@ -38,7 +38,7 @@ const char* DEVICE_KEY = "nodemcu-clave-secreta-2026"; // igual a DEVICE_KEY de 
 
 #define USAR_BUZZER   true
 #define NUM_LEDS      12
-#define BRILLO        60
+#define BRILLO        25   // bajo para no exigir mucha corriente al USB
 
 // ---------- Barrera ----------
 #define ANG_CERRADA      0
@@ -219,10 +219,31 @@ void consultarComando() {
   }
 }
 
+// ---------- Lector ----------
+bool lectorOk = false;
+
+bool iniciarLector() {
+  for (int intento = 0; intento < 5; intento++) {
+    rfid.PCD_Init();
+    delay(50);
+    byte version = rfid.PCD_ReadRegister(MFRC522::VersionReg);
+    if (version != 0x00 && version != 0xFF) {
+      Serial.printf("Lector RC522 OK (0x%02X)\n", version);
+      lectorOk = true;
+      return true;
+    }
+    if (intento == 4) Serial.printf("No se detecta el lector RC522 (0x%02X), revisar conexiones\n", version);
+    delay(200);
+  }
+  lectorOk = false;
+  return false;
+}
+
 // ---------- WiFi ----------
 void conectarWifi() {
   Serial.printf("Conectando a %s", WIFI_SSID);
   WiFi.mode(WIFI_STA);
+  WiFi.setOutputPower(12.0);   // menos potencia = menos picos de corriente (evita reinicios)
   WiFi.begin(WIFI_SSID, WIFI_CLAVE);
   int i = 0;
   while (WiFi.status() != WL_CONNECTED && i < 80) {   // maximo 20 s
@@ -258,13 +279,7 @@ void setup() {
   anillo.show();
 
   SPI.begin();
-  rfid.PCD_Init();
-  byte version = rfid.PCD_ReadRegister(MFRC522::VersionReg);
-  if (version == 0x00 || version == 0xFF) {
-    Serial.println("No se detecta el lector RC522, revisar conexiones");
-  } else {
-    Serial.printf("Lector RC522 OK (0x%02X)\n", version);
-  }
+  iniciarLector();
 
   moverServo(ANG_CERRADA);
   conectarWifi();
@@ -282,8 +297,17 @@ void loop() {
     }
   }
 
+  // Si el lector no respondio al encender, se reintenta cada 5 s
+  if (!lectorOk) {
+    static unsigned long ultimoLector = 0;
+    if (millis() - ultimoLector > 5000) {
+      ultimoLector = millis();
+      iniciarLector();
+    }
+  }
+
   // Lectura de tarjeta o llavero
-  if (rfid.PICC_IsNewCardPresent() && rfid.PICC_ReadCardSerial()) {
+  if (lectorOk && rfid.PICC_IsNewCardPresent() && rfid.PICC_ReadCardSerial()) {
     validarTarjeta(leerUid());
     rfid.PICC_HaltA();
     rfid.PCD_StopCrypto1();
